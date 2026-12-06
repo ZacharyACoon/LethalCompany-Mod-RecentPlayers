@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Replace any earlier build, including one in the old subfolder (its history file is left for import).
 Remove-Item "$GameDir\mod_zacharyacoon_recent-players_v*.dll", "$GameDir\zacharyacoon_recent-players_v*.dll", "$GameDir\zacharyacoon_recent-players\zacharyacoon_recent-players_v*.dll" -Force -ErrorAction SilentlyContinue
-$out = "$PSScriptRoot\bin\standalone"
+$out = "$PSScriptRoot\build\standalone"
 Copy-Item "$out\mod_zacharyacoon_recent-players_v*.dll" $GameDir
 Copy-Item "$out\version.dll" $gameLoader -Force
 Get-ChildItem $gameLoader, "$GameDir\mod_zacharyacoon_recent-players_v*.dll" | ForEach-Object { "Installed $($_.FullName)" }

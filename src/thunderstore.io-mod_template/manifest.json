@@ -1,0 +1,9 @@
+{
+  "name": "RecentPlayers",
+  "version_number": "0.0.0",
+  "website_url": "https://github.com/ZacharyACoon/LethalCompany-Mod-RecentPlayers",
+  "description": "Adds a Recent players entry to the pause menu, listing the last 10 players you played with, linked to their Steam profiles.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

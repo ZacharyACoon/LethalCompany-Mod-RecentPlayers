@@ -1,7 +1,7 @@
 
 # Build with one of the export targets, e.g.
-#   docker build --target bepinex-mod --output type=local,dest=bin\bepinex-mod .
-#   docker build --target standalone-mod --output type=local,dest=bin\standalone .
+#   docker build --target bepinex-mod --output type=local,dest=build\bepinex .
+#   docker build --target standalone-mod --output type=local,dest=build\standalone .
 # No game files are needed: game, Unity and BepInEx assemblies come from NuGet.
 
 # Standalone loader (version.dll), cross-compiled for Windows with MinGW.
