@@ -1,6 +1,6 @@
 # Builds the standalone loader and mod with docker-build-standalone-mod.ps1, then installs them into the game folder:
 #   <game>\version.dll                                            (loader)
-#   <game>\zacharyacoon_recent-players_v{version}_{sha256}.dll    (mod)
+#   <game>\mod_zacharyacoon_recent-players_v{version}_{sha256}.dll    (mod)
 # Your recent players history (<game>\mod_zacharyacoon_recent-players.json) is kept. On first run the mod
 # imports history from the old <game>\zacharyacoon_recent-players folder if there is one.
 # Needs Docker running. Close the game first.
@@ -19,8 +19,8 @@ if ((Test-Path $gameLoader) -and -not [IO.File]::ReadAllText($gameLoader).Contai
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Replace any earlier build, including one in the old subfolder (its history file is left for import).
-Remove-Item "$GameDir\zacharyacoon_recent-players_v*.dll", "$GameDir\zacharyacoon_recent-players\zacharyacoon_recent-players_v*.dll" -Force -ErrorAction SilentlyContinue
+Remove-Item "$GameDir\mod_zacharyacoon_recent-players_v*.dll", "$GameDir\zacharyacoon_recent-players_v*.dll", "$GameDir\zacharyacoon_recent-players\zacharyacoon_recent-players_v*.dll" -Force -ErrorAction SilentlyContinue
 $out = "$PSScriptRoot\bin\standalone-mod"
-Copy-Item "$out\zacharyacoon_recent-players_v*.dll" $GameDir
+Copy-Item "$out\mod_zacharyacoon_recent-players_v*.dll" $GameDir
 Copy-Item "$out\version.dll" $gameLoader -Force
-Get-ChildItem $gameLoader, "$GameDir\zacharyacoon_recent-players_v*.dll" | ForEach-Object { "Installed $($_.FullName)" }
+Get-ChildItem $gameLoader, "$GameDir\mod_zacharyacoon_recent-players_v*.dll" | ForEach-Object { "Installed $($_.FullName)" }

@@ -2,7 +2,7 @@
 
   <!--
     Standalone build: no BepInEx. Loaded by src\Loader\version.dll from
-    <GameDir>\zacharyacoon_recent-players_v{Version}_{sha256}.dll (next to version.dll)
+    <GameDir>\mod_zacharyacoon_recent-players_v{Version}_{sha256}.dll (next to version.dll)
     Uses the shared sources in src\mod (everything except Plugin.cs, the BepInEx entry point).
   -->
 
@@ -44,7 +44,7 @@
   </PropertyGroup>
 
   <!--
-    Copies the mod to <OutDir2>\zacharyacoon_recent-players_v{Version}_{sha256}.dll
+    Copies the mod to <OutDir2>\mod_zacharyacoon_recent-players_v{Version}_{sha256}.dll
     (replacing earlier builds there) and the loader to <OutDir2>\version.dll.
     Build the loader first with src\Loader\build.ps1.
   -->
@@ -60,10 +60,10 @@
       <Output TaskParameter="Hash" PropertyName="DllHash" />
     </GetFileHash>
     <PropertyGroup>
-      <ModDllName>$(ModName)_v$(Version)_$(DllHash.ToLowerInvariant()).dll</ModDllName>
+      <ModDllName>mod_$(ModName)_v$(Version)_$(DllHash.ToLowerInvariant()).dll</ModDllName>
     </PropertyGroup>
     <ItemGroup>
-      <OldModDlls Include="$(OutDir2)\$(ModName)_v*.dll" Exclude="$(OutDir2)\$(ModDllName)" />
+      <OldModDlls Include="$(OutDir2)\mod_$(ModName)_v*.dll;$(OutDir2)\$(ModName)_v*.dll" Exclude="$(OutDir2)\$(ModDllName)" />
     </ItemGroup>
     <Delete Files="@(OldModDlls)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(OutDir2)\$(ModDllName)" />

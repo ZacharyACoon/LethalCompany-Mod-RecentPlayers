@@ -1,5 +1,5 @@
 # Builds the BepInEx mod with docker-build-bepinex-mod.ps1, then installs it into the game:
-#   <game>\BepInEx\plugins\zacharyacoon_recent-players_v{version}_{sha256}.dll
+#   <game>\BepInEx\plugins\mod_zacharyacoon_recent-players_v{version}_{sha256}.dll
 # Needs Docker running. Close the game first.
 # Other install folder: .\docker-build-bepinex-mod-and-install.ps1 -GameDir "D:\Games\Lethal Company"
 param([string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Lethal Company')
@@ -15,7 +15,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 # including one in the old plugins\RecentPlayers folder, which is removed if left empty.
 $plugins = "$GameDir\BepInEx\plugins"
 New-Item -ItemType Directory -Force $plugins | Out-Null
-Remove-Item "$plugins\zacharyacoon_recent-players_v*.dll", "$plugins\RecentPlayers\zacharyacoon_recent-players_v*.dll" -Force -ErrorAction SilentlyContinue
+Remove-Item "$plugins\mod_zacharyacoon_recent-players_v*.dll", "$plugins\zacharyacoon_recent-players_v*.dll", "$plugins\RecentPlayers\zacharyacoon_recent-players_v*.dll" -Force -ErrorAction SilentlyContinue
 if ((Test-Path "$plugins\RecentPlayers") -and -not (Get-ChildItem "$plugins\RecentPlayers" -Force)) { Remove-Item "$plugins\RecentPlayers" }
-Copy-Item "$PSScriptRoot\bin\bepinex-mod\zacharyacoon_recent-players_v*.dll" $plugins
-Get-ChildItem "$plugins\zacharyacoon_recent-players_v*.dll" | ForEach-Object { "Installed $($_.FullName)" }
+Copy-Item "$PSScriptRoot\bin\bepinex-mod\mod_zacharyacoon_recent-players_v*.dll" $plugins
+Get-ChildItem "$plugins\mod_zacharyacoon_recent-players_v*.dll" | ForEach-Object { "Installed $($_.FullName)" }

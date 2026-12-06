@@ -1,6 +1,6 @@
 # Builds the standalone loader and mod in Docker into bin\standalone-mod:
 #   bin\standalone-mod\version.dll                     (loader)
-#   bin\standalone-mod\zacharyacoon_recent-players_v{version}_{sha256}.dll
+#   bin\standalone-mod\mod_zacharyacoon_recent-players_v{version}_{sha256}.dll
 # Needs Docker running. No game files needed.
 $ErrorActionPreference = 'Stop'
 

@@ -4,7 +4,7 @@
 // VERSION.dll, so Windows loads this file first; every export is passed through to the real
 // System32\version.dll. A background thread waits until Unity's Mono runtime has loaded the
 // game's scripts, then loads the newest
-//   <game>\zacharyacoon_recent-players_v*.dll
+//   <game>\mod_zacharyacoon_recent-players_v*.dll
 // and calls RecentPlayers.Standalone.Entry.Start().
 //
 // It does not hook anything and does not use BepInEx, so it works with or without BepInEx
@@ -18,7 +18,7 @@
 #include <wchar.h>
 
 #define LOG_NAME L"zacharyacoon_recent-players_loader.log"
-#define MOD_PATTERN L"zacharyacoon_recent-players_v*.dll"
+#define MOD_PATTERN L"mod_zacharyacoon_recent-players_v*.dll"
 #define ENTRY_NAMESPACE "RecentPlayers.Standalone"
 #define ENTRY_CLASS "Entry"
 #define ENTRY_METHOD "Start"

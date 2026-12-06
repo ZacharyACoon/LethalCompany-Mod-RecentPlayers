@@ -1,5 +1,5 @@
 # Builds the BepInEx mod in Docker into bin\bepinex-mod:
-#   bin\bepinex-mod\zacharyacoon_recent-players_v{version}_{sha256}.dll
+#   bin\bepinex-mod\mod_zacharyacoon_recent-players_v{version}_{sha256}.dll
 # Needs Docker running. No game files needed.
 $ErrorActionPreference = 'Stop'
 

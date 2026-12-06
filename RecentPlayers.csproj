@@ -29,7 +29,7 @@
   </ItemGroup>
 
   <!--
-    The mod's file name is zacharyacoon_recent-players_v{Version}_{sha256 of the DLL}.dll.
+    The mod's file name is mod_zacharyacoon_recent-players_v{Version}_{sha256 of the DLL}.dll.
     - dotnet build: if the game folder has BepInEx, the DLL is copied into BepInEx\plugins,
       replacing any earlier build there. Otherwise nothing is copied. -p:Install=false never copies.
     - dotnet publish: the named DLL is also put in the publish folder (e.g. -o out).
@@ -45,7 +45,7 @@
       <Output TaskParameter="Hash" PropertyName="DllHash" />
     </GetFileHash>
     <PropertyGroup>
-      <ModDllName>$(ModName)_v$(Version)_$(DllHash.ToLowerInvariant()).dll</ModDllName>
+      <ModDllName>mod_$(ModName)_v$(Version)_$(DllHash.ToLowerInvariant()).dll</ModDllName>
     </PropertyGroup>
   </Target>
 
@@ -53,7 +53,7 @@
           Condition="'$(Install)' == 'true' And Exists('$(GameDir)\BepInEx')">
     <ItemGroup>
       <!-- Only this mod's DLLs: the plugins folder holds other mods too. -->
-      <OldModDlls Include="$(PluginsDir)\$(ModName)_v*.dll;$(PluginsDir)\RecentPlayers\$(ModName)_v*.dll" Exclude="$(PluginsDir)\$(ModDllName)" />
+      <OldModDlls Include="$(PluginsDir)\mod_$(ModName)_v*.dll;$(PluginsDir)\$(ModName)_v*.dll;$(PluginsDir)\RecentPlayers\$(ModName)_v*.dll" Exclude="$(PluginsDir)\$(ModDllName)" />
     </ItemGroup>
     <Delete Files="@(OldModDlls)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(PluginsDir)\$(ModDllName)" />

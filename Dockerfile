@@ -17,9 +17,9 @@ WORKDIR /app
 COPY . ./
 RUN command -v git >/dev/null || (apt-get update && apt-get install -y --no-install-recommends git)
 COPY --from=loader /loader/version.dll build/version.dll
-# BepInEx mod -> out/zacharyacoon_recent-players_v*.dll
+# BepInEx mod -> out/mod_zacharyacoon_recent-players_v*.dll
 RUN dotnet publish RecentPlayers.csproj -o out
-# Standalone mod -> out-standalone/version.dll and out-standalone/zacharyacoon_recent-players_v*.dll
+# Standalone mod -> out-standalone/version.dll and out-standalone/mod_zacharyacoon_recent-players_v*.dll
 RUN dotnet build src/Standalone -c Release -p:Install=false -p:OutDir2=/app/out-standalone
 
 # Export stages: only the built files, so `docker build --output` writes just those.
