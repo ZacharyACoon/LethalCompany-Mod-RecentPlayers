@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Keep build intermediates (obj) and dotnet's own output (bin\Debug, bin\Release) out of the project folder:
+    they go to <temp>\RecentPlayers-build\<project>\ (%TEMP% on Windows, /tmp in Docker).
+    The project's bin\ folder only gets what the docker-build scripts export.
+  -->
+  <PropertyGroup>
+    <RecentPlayersBuildDir>$([System.IO.Path]::Combine($([System.IO.Path]::GetTempPath()), 'RecentPlayers-build', $(MSBuildProjectName)))</RecentPlayersBuildDir>
+    <BaseIntermediateOutputPath>$(RecentPlayersBuildDir)\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(RecentPlayersBuildDir)\bin\</BaseOutputPath>
+  </PropertyGroup>
+
+  <!-- The mod version (DLL file name, in-game label, BepInEx plugin version) comes from the VERSION file. -->
+  <PropertyGroup>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</Version>
+  </PropertyGroup>
+</Project>
