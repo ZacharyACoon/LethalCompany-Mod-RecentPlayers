@@ -24,6 +24,10 @@ jobs:
       - name: Build standalone mod
         run: docker build --target standalone-mod --output type=local,dest=build/standalone .
 
+      - name: Package for Thunderstore
+        shell: pwsh
+        run: ./docker-build-thunderstore-zip.ps1
+
       - name: Check the build used the tag's version
         run: |
           echo "Built:"; ls -R build
@@ -36,7 +40,9 @@ jobs:
         run: |
           bepinex=$(ls build/bepinex/mod_zacharyacoon_recent-players_v*.dll)
           standalone=$(ls build/standalone/mod_zacharyacoon_recent-players_v*.dll)
+          thunderstore=$(ls build/thunderstore.io/lethalcompany_zacharyacoon_recentplayers_v*.zip)
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
             "$bepinex#BepInEx Mod (preferred, goes in Lethal Company\BepInEx\plugins)" \
             "$standalone#Standalone Mod (if only using standalone)" \
-            "build/standalone/version.dll# Standalone version.dll (if only using standalone)"
+            "build/standalone/version.dll# Standalone version.dll (if only using standalone)" \
+            "$thunderstore#Thunderstore.io package .zip (for mod managers like r2modman)"

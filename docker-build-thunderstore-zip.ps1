@@ -1,9 +1,10 @@
 # Packages the BepInEx mod for thunderstore.io into
-#   build\thunderstore.io\mod_lethalcompany_zacharyacoon_recentplayers_v{version}_{sha256 of the DLL}.zip
+#   build\thunderstore.io\lethalcompany_zacharyacoon_recentplayers_v{version}_{first 16 hex of the DLL's sha256}.zip
 # containing manifest.json (version filled in), icon.png, README.md and plugins\<mod dll>.
 # Builds the DLL with docker-build-bepinex-mod.ps1 if build\bepinex doesn't have this version yet.
 # The version comes from git tags like the builds do. Thunderstore needs a plain X.Y.Z, so a -dev
 # version is packaged without the suffix (1.2.4-dev -> 1.2.4).
+# Paths use / so it also runs with pwsh on Linux (the release workflow).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
@@ -18,9 +19,9 @@ if ($describe -match '^v(\d+)\.(\d+)\.(\d+)-(\d+)-g[0-9a-f]+$') {
 $number = $version -replace '-.*$', ''
 
 # Build the DLL if this version isn't in build yet.
-$dllPattern = "$PSScriptRoot\build\bepinex\mod_zacharyacoon_recent-players_v${version}_*.dll"
+$dllPattern = "$PSScriptRoot/build/bepinex/mod_zacharyacoon_recent-players_v${version}_*.dll"
 if (-not (Test-Path $dllPattern)) {
-    & "$PSScriptRoot\docker-build-bepinex-mod.ps1"
+    & "$PSScriptRoot/docker-build-bepinex-mod.ps1"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 $dll = Get-ChildItem $dllPattern | Select-Object -First 1
@@ -29,12 +30,12 @@ if (-not $dll) { throw "No DLL for version $version in build\bepinex." }
 # Stage: template + README + plugins\<dll>, with the version in manifest.json.
 $stage = Join-Path ([IO.Path]::GetTempPath()) "RecentPlayers-thunderstore"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item "$PSScriptRoot\src\thunderstore.io-mod_template" $stage -Recurse
-Copy-Item "$PSScriptRoot\README.md" $stage
-New-Item -ItemType Directory "$stage\plugins" | Out-Null
-Copy-Item $dll.FullName "$stage\plugins"
+Copy-Item "$PSScriptRoot/src/thunderstore.io-mod_template" $stage -Recurse
+Copy-Item "$PSScriptRoot/README.md" $stage
+New-Item -ItemType Directory "$stage/plugins" | Out-Null
+Copy-Item $dll.FullName "$stage/plugins"
 
-$manifestPath = "$stage\manifest.json"
+$manifestPath = "$stage/manifest.json"
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
 $manifest.version_number = $number
 
@@ -52,9 +53,9 @@ $utf8 = New-Object Text.UTF8Encoding $false  # Thunderstore rejects a BOM
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 5), $utf8)
 
 # Zip with forward-slash paths (Compress-Archive on Windows PowerShell writes backslashes).
-New-Item -ItemType Directory -Force "$PSScriptRoot\build\thunderstore.io" | Out-Null
-$hash = (Get-FileHash $dll.FullName -Algorithm SHA256).Hash.ToLowerInvariant()  # same as in the DLL name
-$zipPath = "$PSScriptRoot\build\thunderstore.io\mod_lethalcompany_zacharyacoon_recentplayers_v${number}_$hash.zip"
+New-Item -ItemType Directory -Force "$PSScriptRoot/build/thunderstore.io" | Out-Null
+$hash = (Get-FileHash $dll.FullName -Algorithm SHA256).Hash.ToLowerInvariant().Substring(0, 16)  # start of the hash in the DLL name
+$zipPath = "$PSScriptRoot/build/thunderstore.io/lethalcompany_zacharyacoon_recentplayers_v${number}_$hash.zip"
 Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
 $zip = [IO.Compression.ZipFile]::Open($zipPath, 'Create')
 try {

@@ -3,7 +3,7 @@
 # Needs Docker running. No game files needed.
 $ErrorActionPreference = 'Stop'
 
-$out = "$PSScriptRoot\build\bepinex"
+$out = "$PSScriptRoot/build/bepinex"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 docker build --target bepinex-mod --output "type=local,dest=$out" $PSScriptRoot
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
