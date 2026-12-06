@@ -31,7 +31,7 @@ Just needs docker or .net sdk 11 installed.
 
 ## Build Instructions
 
-The mod version is set in the `VERSION` file. It's used in the DLL file name and the in-game menu.
+The mod version comes from git tags: a commit tagged `v1.2.3` builds as 1.2.3, later commits as 1.2.4-dev. It's used in the DLL file name and the in-game menu. Pushing a `v1.2.3` tag to GitHub publishes a release with both DLLs.
 * **BepInEx** (default, preferred) 
 
   Run the build-bepinex .ps1 script, make sure the dll is copied into the correct Lethal Company game directory, usually like: `C:\Program Files (x86)\Steam\steamapps\common\Lethal Company\BepInEx\plugins\zacharyacoon_recent-players_v{version}_{sha256}.dll`.

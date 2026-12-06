@@ -3,7 +3,7 @@ using BepInEx;
 namespace RecentPlayers
 {
     /// <summary>BepInEx build entry point. The standalone build starts from src\Standalone\Entry.cs instead.</summary>
-    [BepInPlugin(Mod.Guid, Mod.Name, Mod.Version)]
+    [BepInPlugin(Mod.Guid, Mod.Name, ModVersion.Numeric)] // BepInEx needs plain X.Y.Z
     public class Plugin : BaseUnityPlugin
     {
         private void Awake()

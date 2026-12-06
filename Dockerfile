@@ -13,7 +13,9 @@ RUN x86_64-w64-mingw32-gcc -shared -O2 -s -static-libgcc -o version.dll version.
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS build
 WORKDIR /app
+# The whole folder, .git included, so the version can come from git tags.
 COPY . ./
+RUN command -v git >/dev/null || (apt-get update && apt-get install -y --no-install-recommends git)
 COPY --from=loader /loader/version.dll build/version.dll
 # BepInEx mod -> out/zacharyacoon_recent-players_v*.dll
 RUN dotnet publish RecentPlayers.csproj -o out

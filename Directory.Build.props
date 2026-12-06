@@ -10,8 +10,8 @@
     <BaseOutputPath>$(RecentPlayersBuildDir)\bin\</BaseOutputPath>
   </PropertyGroup>
 
-  <!-- The mod version (DLL file name, in-game label, BepInEx plugin version) comes from the VERSION file. -->
+  <!-- The mod version comes from git tags (see Directory.Build.targets), unless given with -p:Version=... -->
   <PropertyGroup>
-    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</Version>
+    <VersionFromCommandLine Condition="'$(Version)' != ''">true</VersionFromCommandLine>
   </PropertyGroup>
 </Project>

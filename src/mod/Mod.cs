@@ -26,7 +26,7 @@ namespace RecentPlayers
         public const string Guid = "recentplayers";
         public const string Name = "Recent Players";
         public const string ModName = "zacharyacoon_recent-players";
-        public const string Version = ModVersion.Value; // from the VERSION file in the project root
+        public const string Version = ModVersion.Value; // from git tags, e.g. 1.2.3 or 1.2.4-dev (Directory.Build.targets)
         public const int MaxPlayers = 10;
         public const string DataFileName = "mod_" + ModName + ".json";
 
