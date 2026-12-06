@@ -22,20 +22,21 @@ jobs:
         run: docker build --target bepinex-mod --output type=local,dest=bin/bepinex-mod .
 
       - name: Build standalone mod
-        run: docker build --target standalone-mod --output type=local,dest=bin/standalone-mod .
+        run: docker build --target standalone-mod --output type=local,dest=bin/standalone .
 
       - name: Check the build used the tag's version
         run: |
+          echo "Built:"; ls -R bin
           ls "bin/bepinex-mod/mod_zacharyacoon_recent-players_${GITHUB_REF_NAME}_"*.dll
-          ls "bin/standalone-mod/mod_zacharyacoon_recent-players_${GITHUB_REF_NAME}_"*.dll
+          ls "bin/standalone/mod_zacharyacoon_recent-players_${GITHUB_REF_NAME}_"*.dll
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           bepinex=$(ls bin/bepinex-mod/mod_zacharyacoon_recent-players_v*.dll)
-          standalone=$(ls bin/standalone-mod/mod_zacharyacoon_recent-players_v*.dll)
+          standalone=$(ls bin/standalone/mod_zacharyacoon_recent-players_v*.dll)
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
-            "$bepinex#BepInEx Mod (preferred) (goes in Lethal Company\BepInEx\plugins)" \
-            "$standalone#Standalone Mod (if using standalone)" \
-            "bin/standalone-mod/version.dll#version.dll (if using standalone)"
+            "$bepinex#BepInEx Mod (preferred, goes in Lethal Company\BepInEx\plugins)" \
+            "$standalone#Standalone Mod (if only using standalone)" \
+            "bin/standalone/version.dll# Standalone version.dll (if only using standalone)"

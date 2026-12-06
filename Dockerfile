@@ -1,7 +1,7 @@
 
 # Build with one of the export targets, e.g.
 #   docker build --target bepinex-mod --output type=local,dest=bin\bepinex-mod .
-#   docker build --target standalone-mod --output type=local,dest=bin\standalone-mod .
+#   docker build --target standalone-mod --output type=local,dest=bin\standalone .
 # No game files are needed: game, Unity and BepInEx assemblies come from NuGet.
 
 # Standalone loader (version.dll), cross-compiled for Windows with MinGW.
@@ -24,7 +24,7 @@ RUN dotnet build src/Standalone -c Release -p:Install=false -p:OutDir2=/app/out-
 
 # Export stages: only the built files, so `docker build --output` writes just those.
 FROM scratch AS bepinex-mod
-COPY --from=build /app/out/zacharyacoon_recent-players_*.dll /
+COPY --from=build /app/out/mod_zacharyacoon_recent-players_*.dll /
 
 FROM scratch AS standalone-mod
 COPY --from=build /app/out-standalone/ /
