@@ -36,6 +36,6 @@ jobs:
           bepinex=$(ls bin/bepinex-mod/zacharyacoon_recent-players_v*.dll)
           standalone=$(ls bin/standalone-mod/zacharyacoon_recent-players_v*.dll)
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
-            "$bepinex#BepInEx mod (goes in BepInEx\plugins)" \
-            "$standalone#Standalone mod (goes in the game folder)" \
-            "bin/standalone-mod/version.dll#Standalone loader version.dll (goes in the game folder)"
+            "$bepinex#BepInEx Mod (preferred) (goes in Lethal Company\BepInEx\plugins)" \
+            "$standalone#Standalone Mod (if using standalone)" \
+            "bin/standalone-mod/version.dll#version.dll (if using standalone)"
