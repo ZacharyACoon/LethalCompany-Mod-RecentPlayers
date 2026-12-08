@@ -4,7 +4,6 @@
   "website_url": "https://github.com/ZacharyACoon/LethalCompany-Mod-RecentPlayers",
   "description": "Adds a Recent players entry to the pause menu.",
   "dependencies": [
-    "BepInEx-BepInExPack-5.4.2305",
-    "ZacharyACoon-VanillaCompatible-1.0.0"
+    "BepInEx-BepInExPack-5.4.2305"
   ]
 }

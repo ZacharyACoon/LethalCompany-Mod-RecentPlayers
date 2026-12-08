@@ -23,7 +23,7 @@ Adds a simple interface to recall recent players the player has encountered.
 
 ## Screenshots
 <img src="./docs/mod-menu1.jpg" alt="Escape Menu Entry" width="50%">
-<img src="./docs/mod-menu2.jpg" alt="Escape Menu Entry" width="50%">
+<img src="./docs/mod-menu2.jpg" alt="Recent Players Menu Example" width="50%">
 
 ## Dependencies
 
