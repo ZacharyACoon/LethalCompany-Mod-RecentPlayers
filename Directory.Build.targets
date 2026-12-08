@@ -3,7 +3,11 @@
     The mod version comes from git tags (vX.Y.Z):
       - a commit tagged v1.2.3        -> 1.2.3
       - any later commit (e.g. main)  -> 1.2.4-dev (last tag's patch + 1)
+      - uncommitted changes           -> 1.2.4-dev too, even on the tagged commit
       - no tags or no git             -> 0.0.1-dev
+    Uncommitted changes: anything git status lists (modified, staged, deleted or untracked files).
+    The Docker build gets that from the host script (-p:GitDirty=true/false): inside the container
+    the copied files can look changed to git (file modes, line endings).
     Used for the DLL file name, the in-game label and the BepInEx plugin version.
     Override: dotnet build -p:Version=1.2.3
   -->
@@ -12,6 +16,11 @@
           WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" EchoOff="true"
           StandardOutputImportance="low" StandardErrorImportance="low">
       <Output TaskParameter="ConsoleOutput" PropertyName="GitDescribe" />
+    </Exec>
+    <Exec Condition="'$(VersionFromCommandLine)' != 'true' And '$(GitDirty)' == ''" Command="git status --porcelain"
+          WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true" EchoOff="true"
+          StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitStatus" />
     </Exec>
     <PropertyGroup Condition="'$(VersionFromCommandLine)' != 'true'">
       <!-- e.g. v1.2.3-0-gabc1234: tag v1.2.3, 0 commits since it. -->
@@ -23,14 +32,17 @@
       <_Since Condition="'$(_HasTag)' == 'True'">$([System.Text.RegularExpressions.Regex]::Replace('$(GitDescribe)', '$(_VersionPattern)', '$4'))</_Since>
 
       <Version Condition="'$(_HasTag)' != 'True'">0.0.1-dev</Version>
-      <Version Condition="'$(_HasTag)' == 'True' And '$(_Since)' == '0'">$(_Major).$(_Minor).$(_Patch)</Version>
-      <Version Condition="'$(_HasTag)' == 'True' And '$(_Since)' != '0'">$(_Major).$(_Minor).$([MSBuild]::Add($(_Patch), 1))-dev</Version>
+      <GitDirty Condition="'$(GitDirty)' == '' And '$(_GitStatus)' != ''">true</GitDirty>
+      <GitDirty Condition="'$(GitDirty)' == ''">false</GitDirty>
+
+      <Version Condition="'$(_HasTag)' == 'True' And '$(_Since)' == '0' And '$(GitDirty)' != 'true'">$(_Major).$(_Minor).$(_Patch)</Version>
+      <Version Condition="'$(_HasTag)' == 'True' And ('$(_Since)' != '0' Or '$(GitDirty)' == 'true')">$(_Major).$(_Minor).$([MSBuild]::Add($(_Patch), 1))-dev</Version>
     </PropertyGroup>
     <PropertyGroup>
       <InformationalVersion>$(Version)</InformationalVersion>
       <VersionFromGitDone>true</VersionFromGitDone>
     </PropertyGroup>
-    <Message Importance="high" Text="$(MSBuildProjectName) version $(Version)" />
+    <Message Importance="high" Text="$(MSBuildProjectName) version $(Version) (git: $(GitDescribe), uncommitted changes: $(GitDirty))" />
   </Target>
 
   <!-- Generates RecentPlayers.ModVersion (used by Mod.Version) from $(Version). -->

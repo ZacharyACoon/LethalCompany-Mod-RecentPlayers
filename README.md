@@ -19,7 +19,7 @@ Adds a simple interface to recall recent players the player has encountered.
 * Refined to strictly follow existing Lethal Company styles cleanly.
 * Supports the currently most common mod loader, BepInEx
 * Supports being built as a standalone mod with loader, but that may end up conflicting with other mods.
-* Overrides modded server check, as it is a Meta Quality of Life mod that does not change game play.
+* Marked vanilla-compatible, as it is a Meta Quality of Life mod that does not change game play: with the Vanilla Compatible mod, lobbies stay labeled unmodded when every loaded mod is vanilla-compatible (BepInEx build).
 
 ## Screenshots
 <img src="./docs/mod-menu1.jpg" alt="Escape Menu Entry" width="50%">
@@ -41,3 +41,7 @@ The mod version comes from git tags: a commit tagged `v1.2.3` builds as 1.2.3, l
   Run the build-standalone .ps1 script, make sure the `version.dll` and dll is copied into the correct Lethal Company game directory, usually like: `C:\Program Files (x86)\Steam\steamapps\common\Lethal Company\mod_zacharyacoon_recent-players_v{version}_{sha256}.dll`, next to `version.dll`.
 
   Should work alongside BepInEx and stack with other mods.
+
+## Vanilla Compatible
+
+This mod uses my other mod [Vanilla Compatible](https://github.com/ZacharyACoon/LethalCompany-Mod-VanillaCompatible) to keep a server apeparing unmodded as long as mods are not game changing.

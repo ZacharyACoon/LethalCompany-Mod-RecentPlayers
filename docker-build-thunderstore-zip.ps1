@@ -1,26 +1,29 @@
 # Packages the BepInEx mod for thunderstore.io into
 #   build\thunderstore.io\lethalcompany_zacharyacoon_recentplayers_v{version}_{first 16 hex of the DLL's sha256}.zip
 # containing manifest.json (version filled in), icon.png, README.md and plugins\<mod dll>.
-# Builds the DLL with docker-build-bepinex-mod.ps1 if build\bepinex doesn't have this version yet.
+# Builds the DLL with docker-build-bepinex-mod.ps1 if build\bepinex doesn't have this version yet (always for -dev).
 # The version comes from git tags like the builds do. Thunderstore needs a plain X.Y.Z, so a -dev
 # version is packaged without the suffix (1.2.4-dev -> 1.2.4).
 # Paths use / so it also runs with pwsh on Linux (the release workflow).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
-# Same rules as Directory.Build.targets: v1.2.3 -> 1.2.3, later commits -> 1.2.4-dev, no tags -> 0.0.1-dev.
+# Same rules as Directory.Build.targets: v1.2.3 -> 1.2.3, later commits or uncommitted changes -> 1.2.4-dev,
+# no tags -> 0.0.1-dev.
 $ErrorActionPreference = 'Continue'  # git writes to stderr when there are no tags
 $describe = git -C $PSScriptRoot describe --tags --long --match "v[0-9]*" 2>$null
+$dirty = [bool](git -C $PSScriptRoot status --porcelain)
 $ErrorActionPreference = 'Stop'
 if ($describe -match '^v(\d+)\.(\d+)\.(\d+)-(\d+)-g[0-9a-f]+$') {
-    $version = if ($Matches[4] -eq '0') { "$($Matches[1]).$($Matches[2]).$($Matches[3])" }
+    $version = if ($Matches[4] -eq '0' -and -not $dirty) { "$($Matches[1]).$($Matches[2]).$($Matches[3])" }
                else { "$($Matches[1]).$($Matches[2]).$([int]$Matches[3] + 1)-dev" }
 } else { $version = '0.0.1-dev' }
 $number = $version -replace '-.*$', ''
 
-# Build the DLL if this version isn't in build yet.
+# Build the DLL if this version isn't in build yet. A -dev DLL is always rebuilt: its name doesn't change
+# with each edit, so the one in build could be stale.
 $dllPattern = "$PSScriptRoot/build/bepinex/mod_zacharyacoon_recent-players_v${version}_*.dll"
-if (-not (Test-Path $dllPattern)) {
+if ($version -like '*-dev' -or -not (Test-Path $dllPattern)) {
     & "$PSScriptRoot/docker-build-bepinex-mod.ps1"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
@@ -39,15 +42,18 @@ $manifestPath = "$stage/manifest.json"
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
 $manifest.version_number = $number
 
-# Depend on the latest BepInExPack. If Thunderstore can't be reached, the template's version is kept.
-$deps = @($manifest.dependencies | Where-Object { $_ -notlike 'BepInEx-BepInExPack-*' })
-$bepinex = @($manifest.dependencies | Where-Object { $_ -like 'BepInEx-BepInExPack-*' })[0]
-try {
-    $latest = (Invoke-RestMethod 'https://thunderstore.io/api/v1/package-metrics/BepInEx/BepInExPack/' -TimeoutSec 15).latest_version
-    if ($latest) { $bepinex = "BepInEx-BepInExPack-$latest" }
-} catch { Write-Warning "Couldn't get the latest BepInExPack version ($($_.Exception.Message)); using $bepinex." }
-if (-not $bepinex) { throw 'No BepInExPack version: Thunderstore unreachable and none in the template manifest.' }
-$manifest.dependencies = @($bepinex) + $deps
+# Depend on the latest BepInExPack and VanillaCompatible. If Thunderstore can't be reached (or doesn't have
+# the package yet), the template's version is kept.
+$manifest.dependencies = @($manifest.dependencies | ForEach-Object {
+    $dep = $_
+    if ($dep -match '^(BepInEx)-(BepInExPack)-[\d.]+$' -or $dep -match '^(ZacharyACoon)-(VanillaCompatible)-[\d.]+$') {
+        try {
+            $latest = (Invoke-RestMethod "https://thunderstore.io/api/v1/package-metrics/$($Matches[1])/$($Matches[2])/" -TimeoutSec 15).latest_version
+            if ($latest) { $dep = "$($Matches[1])-$($Matches[2])-$latest" }
+        } catch { Write-Warning "Couldn't get the latest $($Matches[2]) version ($($_.Exception.Message)); using $dep." }
+    }
+    $dep
+})
 "Dependencies: $($manifest.dependencies -join ', ')"
 $utf8 = New-Object Text.UTF8Encoding $false  # Thunderstore rejects a BOM
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 5), $utf8)

@@ -5,5 +5,7 @@ $ErrorActionPreference = 'Stop'
 
 $out = "$PSScriptRoot/build/bepinex"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-docker build --target bepinex-mod --output "type=local,dest=$out" $PSScriptRoot
+# -dev version when there are uncommitted changes (checked here: inside Docker the copied files can look changed).
+$dirty = if (git -C $PSScriptRoot status --porcelain) { 'true' } else { 'false' }
+docker build --build-arg GIT_DIRTY=$dirty --target bepinex-mod --output "type=local,dest=$out" $PSScriptRoot
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

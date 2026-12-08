@@ -2,8 +2,13 @@ using BepInEx;
 
 namespace RecentPlayers
 {
-    /// <summary>BepInEx build entry point. The standalone build starts from src\Standalone\Entry.cs instead.</summary>
+    /// <summary>
+    /// BepInEx build entry point. The standalone build starts from src\Standalone\Entry.cs instead.
+    /// Marked vanilla-compatible (AssemblyMetadata in RecentPlayers.csproj), so the Vanilla Compatible mod
+    /// keeps hosted lobbies labeled unmodded when every loaded mod is vanilla-compatible.
+    /// </summary>
     [BepInPlugin(Mod.Guid, Mod.Name, ModVersion.Numeric)] // BepInEx needs plain X.Y.Z
+    [BepInDependency("zacharyacoon.vanillacompatible")]
     public class Plugin : BaseUnityPlugin
     {
         private void Awake()

@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Vanilla-compatible (doesn't change gameplay): the Vanilla Compatible mod keeps hosted lobbies labeled unmodded. -->
+    <AssemblyMetadata Include="VanillaCompatible" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!--
       Game, Unity and BepInEx assemblies come from NuGet (see nuget.config for BepInEx's feed),
       so no game files are needed to build. They're only compiled against, never copied to the output.

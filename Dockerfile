@@ -17,10 +17,12 @@ WORKDIR /app
 COPY . ./
 RUN command -v git >/dev/null || (apt-get update && apt-get install -y --no-install-recommends git)
 COPY --from=loader /loader/version.dll build/version.dll
+# true/false from the docker-build scripts (git status on the host); empty = check git status here.
+ARG GIT_DIRTY=
 # BepInEx mod -> out/mod_zacharyacoon_recent-players_v*.dll
-RUN dotnet publish RecentPlayers.csproj -o out
+RUN dotnet publish RecentPlayers.csproj -o out -p:GitDirty=$GIT_DIRTY
 # Standalone mod -> out-standalone/version.dll and out-standalone/mod_zacharyacoon_recent-players_v*.dll
-RUN dotnet build src/Standalone -c Release -p:Install=false -p:OutDir2=/app/out-standalone
+RUN dotnet build src/Standalone -c Release -p:Install=false -p:OutDir2=/app/out-standalone -p:GitDirty=$GIT_DIRTY
 
 # Export stages: only the built files, so `docker build --output` writes just those.
 FROM scratch AS bepinex-mod
