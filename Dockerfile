@@ -19,14 +19,15 @@ RUN command -v git >/dev/null || (apt-get update && apt-get install -y --no-inst
 COPY --from=loader /loader/version.dll build/version.dll
 # true/false from the docker-build scripts (git status on the host); empty = check git status here.
 ARG GIT_DIRTY=
-# BepInEx mod -> out/mod_zacharyacoon_recent-players_v*.dll
-RUN dotnet publish RecentPlayers.csproj -o out -p:GitDirty=$GIT_DIRTY
-# Standalone mod -> out-standalone/version.dll and out-standalone/mod_zacharyacoon_recent-players_v*.dll
-RUN dotnet build src/Standalone -c Release -p:Install=false -p:OutDir2=/app/out-standalone -p:GitDirty=$GIT_DIRTY
+# Output goes outside /app: a new folder in the repo would count as an uncommitted change and make the next build -dev.
+# BepInEx mod -> /out/mod_zacharyacoon_recent-players_v*.dll
+RUN dotnet publish RecentPlayers.csproj -o /out -p:GitDirty=$GIT_DIRTY
+# Standalone mod -> /out-standalone/version.dll and /out-standalone/mod_zacharyacoon_recent-players_v*.dll
+RUN dotnet build src/Standalone -c Release -p:Install=false -p:OutDir2=/out-standalone -p:GitDirty=$GIT_DIRTY
 
 # Export stages: only the built files, so `docker build --output` writes just those.
 FROM scratch AS bepinex-mod
-COPY --from=build /app/out/mod_zacharyacoon_recent-players_*.dll /
+COPY --from=build /out/mod_zacharyacoon_recent-players_*.dll /
 
 FROM scratch AS standalone-mod
-COPY --from=build /app/out-standalone/ /
+COPY --from=build /out-standalone/ /
